@@ -4,14 +4,16 @@ import HomeView from "../pages/HomeView.vue";
 import ProductDetailsView from "../pages/ProductDetailsView.vue";
 import CheckoutView from "../pages/CheckoutView.vue";
 
+import LoginView from "../pages/LoginView.vue";
+import RegisterView from "../pages/RegisterView.vue";
+
 import ConsumerLayout from "../layouts/ConsumerLayout.vue";
 
 import AdminLayout from "../layouts/AdminLayout.vue";
 import AdminProductsView from "../pages/AdminProductsView.vue";
 import AdminReportsView from "../pages/AdminReportsView.vue";
 
-const isAuthenticated = true;
-const userRole = "ADMIN";
+import { useAuthStore } from "../stores/auth";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -26,12 +28,10 @@ const router = createRouter({
           path: "",
           component: HomeView,
         },
-
         {
           path: "product/:id",
           component: ProductDetailsView,
         },
-
         {
           path: "checkout",
           component: CheckoutView,
@@ -40,6 +40,16 @@ const router = createRouter({
           },
         },
       ],
+    },
+
+    {
+      path: "/login",
+      component: LoginView,
+    },
+
+    {
+      path: "/register",
+      component: RegisterView,
     },
 
     {
@@ -54,7 +64,6 @@ const router = createRouter({
           path: "products",
           component: AdminProductsView,
         },
-
         {
           path: "reports",
           component: AdminReportsView,
@@ -65,12 +74,19 @@ const router = createRouter({
 });
 
 router.beforeEach((to, from, next) => {
-  if (to.meta.requiresAuth && !isAuthenticated) {
-    next("/");
+  const authStore = useAuthStore();
+
+  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+    next({
+      path: "/login",
+      query: {
+        redirect: to.fullPath,
+      },
+    });
     return;
   }
 
-  if (to.meta.requiresAdmin && userRole !== "ADMIN") {
+  if (to.meta.requiresAdmin && authStore.user !== "admin@admin.com") {
     next("/");
     return;
   }

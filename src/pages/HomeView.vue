@@ -4,6 +4,8 @@ import Button from "primevue/button";
 
 import type { Product } from "../models/Product";
 import { Cart } from "../models/Cart";
+import camisetaImg from "../assets/camiseta.jpg";
+import calcaImg from "../assets/calca.jpg";
 
 export default {
   components: {
@@ -20,6 +22,7 @@ export default {
           id: 1,
           name: "Camiseta",
           price: 50,
+          image: camisetaImg,
           category: {
             id: 1,
             title: "Roupas",
@@ -30,6 +33,7 @@ export default {
           id: 2,
           name: "Calça",
           price: 120,
+          image: calcaImg,
           category: {
             id: 1,
             title: "Roupas",
@@ -42,7 +46,6 @@ export default {
   methods: {
     addToCart(product: Product) {
       this.cart.addItem(product);
-
       this.$forceUpdate();
     },
   },
@@ -51,13 +54,11 @@ export default {
 
 <template>
   <div class="p-6">
-
     <h1 class="text-4xl font-bold mb-6">
       E-commerce
     </h1>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
       <Card
         v-for="product in products"
         :key="product.id"
@@ -67,6 +68,11 @@ export default {
         </template>
 
         <template #content>
+          <img
+            :src="product.image"
+            :alt="product.name"
+            class="w-full h-56 object-cover rounded mb-4"
+          />
 
           <p>
             Categoria:
@@ -88,20 +94,16 @@ export default {
             label="Adicionar"
             @click="addToCart(product)"
           />
-
         </template>
       </Card>
-
     </div>
 
     <Card class="mt-8">
-
       <template #title>
         Carrinho
       </template>
 
       <template #content>
-
         <p>
           Total de itens:
           {{ cart.getTotalItems() }}
@@ -122,10 +124,7 @@ export default {
             {{ item.quantity }}
           </li>
         </ul>
-
       </template>
-
     </Card>
-
   </div>
 </template>
